@@ -1,5 +1,7 @@
 # SauceDemo Automation
 
+[![Tests](https://github.com/maayant82/saucedemo-automation/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/maayant82/saucedemo-automation/actions/workflows/tests.yml)
+
 End-to-end UI test automation for the [SauceDemo](https://www.saucedemo.com) demo store, built with **Python**, **Playwright** and **pytest**, using the **Page Object Model** pattern.
 
 The suite covers login, the shopping cart and the checkout process (21 tests), and documents two findings in the site's behavior.
@@ -170,6 +172,12 @@ Run in a different browser:
 playwright install firefox
 pytest -v --browser firefox
 ```
+
+## Continuous Integration
+
+The tests run automatically with [GitHub Actions](https://github.com/maayant82/saucedemo-automation/actions/workflows/tests.yml) on every push to `main`. You can also start a run manually from the **Actions** tab: **Tests → Run workflow**.
+
+The workflow is defined in [`.github/workflows/tests.yml`](.github/workflows/tests.yml). When a test fails, a Playwright trace of it is uploaded as the `playwright-traces` artifact of the run. Open it with `playwright show-trace <file>.zip` or at [trace.playwright.dev](https://trace.playwright.dev).
 
 ## Notes
 
