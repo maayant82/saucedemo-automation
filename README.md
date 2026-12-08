@@ -126,6 +126,42 @@ The user returns to the cart page (`cart.html`) with both products in it, the sa
 **Actual result**
 The user is taken to the products page (`inventory.html`). Both products are still in the cart (badge shows 2).
 
+## Exploratory Testing: problem_user
+
+SauceDemo includes `problem_user`, an account with intentionally broken behavior. This exercise compared manual exploratory testing with the existing automated suite for that user.
+
+### 1. Manual exploratory testing
+
+Exploring the site manually as `problem_user` found **7 bugs**:
+
+| # | Bug | Caught by automation? |
+|---|-----|-----------------------|
+| 1 | All product images show the same dog picture instead of the real product | ❌ No |
+| 2 | 3 products can't be added to the cart: Sauce Labs Bolt T-Shirt, Test.allTheThings() T-Shirt (Red), Sauce Labs Fleece Jacket | ✅ Yes |
+| 3 | Remove doesn't work from the products page | ❌ No |
+| 4 | The Last Name field can't be filled in checkout, so an order can't be completed | ✅ Yes |
+| 5 | Sauce Labs Fleece Jacket opens an "Item not found" page | ❌ No |
+| 6 | Clicking a product opens a different product's page | ❌ No |
+| 7 | Sorting doesn't work: the order never changes | ❌ No |
+
+### 2. Running the existing automation as problem_user
+
+```bash
+pytest -v --user problem_user
+```
+
+Result: **7 failed, 13 passed, 1 xfailed**. The automation caught only **2 of the 7 bugs**: the products that can't be added to the cart (#2) and the Last Name field (#4).
+
+### 3. What I learned
+
+- **Automation only catches what it explicitly checks.** The suite has no tests for images, sorting, product details pages or removing from the products page, so those bugs went unnoticed.
+- **Several failures can share one root cause.** Most of the checkout failures came from the single Last Name bug.
+- **A test can pass for the wrong reason.** "Missing last name" passed only because the field can't be filled, and the `xfail` test showed `XPASS` without the bug being fixed.
+
+### 4. Next step
+
+Add tests for the uncovered areas: sorting, the product details page, product images, and removing items from the products page.
+
 ## Getting started
 
 ### Prerequisites
