@@ -17,10 +17,13 @@ The suite currently covers the login page: one positive scenario and six negativ
 
 ```
 saucedemo-automation/
+├── pages/                  # Page Object Model classes
+│   ├── login_page.py       # LoginPage: locators and actions for the login page
+│   └── inventory_page.py   # InventoryPage: locators for the products page
 ├── tests/
-│   └── test_login.py    # Login test scenarios
-├── pytest.ini           # pytest configuration (base URL, test path)
-├── requirements.txt     # Python dependencies
+│   └── test_login.py       # Login test scenarios
+├── pytest.ini              # pytest configuration (base URL, test path)
+├── requirements.txt        # Python dependencies
 └── README.md
 ```
 
@@ -87,6 +90,6 @@ pytest -v --browser firefox
 
 ## Notes
 
-- The base URL is set in `pytest.ini`, so tests navigate with relative paths (`page.goto("/")`).
+- Tests follow the **Page Object Model**: locators and page actions live in `pages/`, while tests in `tests/` contain only the scenario steps and assertions.
 - Elements are located by `id` and `data-test` attributes, which are the most stable selectors on this site.
 - The credentials used are the public demo accounts published on the SauceDemo login page.
