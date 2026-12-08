@@ -26,7 +26,7 @@ saucedemo-automation/
 │   ├── cart_page.py        # CartPage: cart items, remove, checkout
 │   └── checkout_page.py    # CheckoutPage: information form, overview, completion
 ├── tests/
-│   ├── conftest.py         # Shared fixture: `inventory_page` (logged in as standard_user)
+│   ├── conftest.py         # --user option and `inventory_page` fixture (logged in as the selected user)
 │   ├── test_login.py       # Login scenarios
 │   ├── test_cart.py        # Shopping cart scenarios
 │   └── test_checkout.py    # Checkout scenarios
@@ -172,6 +172,18 @@ Run in a different browser:
 playwright install firefox
 pytest -v --browser firefox
 ```
+
+### Running with a different user
+
+The cart and checkout tests log in as `standard_user` by default. Use `--user` to run them as another SauceDemo user:
+
+```bash
+pytest -v --user problem_user
+```
+
+Available users: `standard_user`, `problem_user`, `performance_glitch_user`, `error_user`, `visual_user` (all with the password `secret_sauce`). The selected user is shown at the top of the run as `saucedemo user: ...`.
+
+The login tests in `test_login.py` always use their own fixed users (for example `locked_out_user`), so `--user` does not affect them. CI runs without `--user`, so it always uses `standard_user`.
 
 ## Continuous Integration
 
