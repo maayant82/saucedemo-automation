@@ -3,7 +3,7 @@ from playwright.sync_api import Page, expect
 from pages.inventory_page import InventoryPage
 from pages.login_page import LoginPage
 
-# הודעות השגיאה שהאתר מציג
+# Error messages displayed by the site
 WRONG_CREDENTIALS_ERROR = "Epic sadface: Username and password do not match any user in this service"
 USERNAME_REQUIRED_ERROR = "Epic sadface: Username is required"
 PASSWORD_REQUIRED_ERROR = "Epic sadface: Password is required"
@@ -21,10 +21,10 @@ def test_login_with_standard_user(page: Page):
     expect(inventory_page.title).to_have_text("Products")
 
 
-# ---------- בדיקות שליליות: התחברות שאמורה להיכשל ----------
+# ---------- Negative tests: login attempts that should fail ----------
 
 def check_login_error(login_page: LoginPage, expected_message: str):
-    """פונקציית עזר: בודקת שמופיעה הודעת השגיאה הנכונה ושנשארנו בדף הכניסה"""
+    """Helper: verify the expected error message is shown and the user stays on the login page."""
     expect(login_page.error_message).to_have_text(expected_message)
     expect(login_page.page).to_have_url(LoginPage.URL)
 
