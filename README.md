@@ -68,15 +68,61 @@ Every negative test also verifies that the user stays on the login page.
 | `test_checkout_required_fields` (×3) | First name / last name / postal code missing | Matching "... is required" error for each field |
 | `test_checkout_price_calculation` | Three products | Item total = sum of prices; Total = item total + tax |
 | `test_cancel_on_information_step_returns_to_cart` | Cancel on the information step | Back to the cart; products still there |
-| `test_cancel_on_overview_step_returns_to_cart` | Cancel on the overview step | **Known finding** (see below) |
-| `test_checkout_with_empty_cart_is_blocked` | Checkout with an empty cart | **Known finding** (see below) |
+| `test_cancel_on_overview_step_returns_to_cart` | Cancel on the overview step | Back to the cart; products still there. See [KI-2](#ki-2-cancel-on-the-checkout-overview-step-goes-to-the-products-page-instead-of-the-cart) |
+| `test_checkout_with_empty_cart_is_blocked` | Checkout with an empty cart | Checkout is blocked. See [KI-1](#ki-1-checkout-can-be-completed-with-an-empty-cart) |
 
-## Findings
+## Known Issues
 
-These tests describe the expected behavior and are marked `xfail(strict=True)`: they are reported as `XFAIL` while the issue exists, and will fail as `XPASS` once the site is fixed, as a reminder to remove the marker.
+The tests for these issues describe the **expected** behavior and are marked `@pytest.mark.xfail(strict=True)`:
 
-1. **Checkout is allowed with an empty cart.** The user can complete every step and receives "Thank you for your order!" for an order totaling $0.00.
-2. **Cancel on the Overview step goes to the products page, not the cart.** Cancel on the information step does return to the cart. The items stay in the cart in both cases.
+- While the issue exists, the test is reported as `XFAIL` (expected failure) and does not fail the run.
+- Once the site is fixed, the test passes unexpectedly, is reported as `XPASS`, and **fails the run** because of `strict=True`. This is a reminder to remove the marker.
+
+To see the actual failures, run:
+
+```bash
+pytest -v --runxfail -k "overview_step or empty_cart"
+```
+
+### KI-1: Checkout can be completed with an empty cart
+
+| | |
+|---|---|
+| **Severity** | Medium. Users can place empty $0.00 orders, which is a business-logic gap. No money is charged and no data is lost. |
+| **Test** | `test_checkout_with_empty_cart_is_blocked` |
+
+**Steps to reproduce**
+1. Log in as `standard_user` / `secret_sauce`.
+2. Without adding any products, click the shopping cart icon.
+3. Click **Checkout**.
+4. Fill in First Name, Last Name and Zip/Postal Code, then click **Continue**.
+5. Click **Finish**.
+
+**Expected result**
+Checkout is blocked while the cart is empty: the user stays on the cart page (`cart.html`), for example with the Checkout button disabled or a message that the cart is empty.
+
+**Actual result**
+The user is taken to the checkout information page (`checkout-step-one.html`). The Overview shows `Item total: $0` and `Total: $0.00`, and clicking **Finish** shows "Thank you for your order!".
+
+### KI-2: Cancel on the checkout Overview step goes to the products page instead of the cart
+
+| | |
+|---|---|
+| **Severity** | Low. Inconsistent navigation: the items stay in the cart and no data is lost, but the user must navigate back to the cart manually. |
+| **Test** | `test_cancel_on_overview_step_returns_to_cart` |
+
+**Steps to reproduce**
+1. Log in as `standard_user` / `secret_sauce`.
+2. Add "Sauce Labs Backpack" and "Sauce Labs Bike Light" to the cart.
+3. Open the cart and click **Checkout**.
+4. Fill in First Name, Last Name and Zip/Postal Code, then click **Continue**.
+5. On the **Checkout: Overview** page, click **Cancel**.
+
+**Expected result**
+The user returns to the cart page (`cart.html`) with both products in it, the same as Cancel on the information step.
+
+**Actual result**
+The user is taken to the products page (`inventory.html`). Both products are still in the cart (badge shows 2).
 
 ## Getting started
 
