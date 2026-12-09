@@ -181,13 +181,13 @@ Exploring the site manually as `problem_user` found **7 bugs**:
 
 | # | Bug | Caught by automation? |
 |---|-----|-----------------------|
-| 1 | All product images show the same dog picture instead of the real product | ❌ No |
+| 1 | All product images show the same dog picture instead of the real product | ✅ Yes |
 | 2 | 3 products can't be added to the cart: Sauce Labs Bolt T-Shirt, Test.allTheThings() T-Shirt (Red), Sauce Labs Fleece Jacket | ✅ Yes |
-| 3 | Remove doesn't work from the products page | ❌ No |
+| 3 | Remove doesn't work from the products page | ✅ Yes |
 | 4 | The Last Name field can't be filled in checkout, so an order can't be completed | ✅ Yes |
-| 5 | Sauce Labs Fleece Jacket opens an "Item not found" page | ❌ No |
-| 6 | Clicking a product opens a different product's page | ❌ No |
-| 7 | Sorting doesn't work: the order never changes | ❌ No |
+| 5 | Sauce Labs Fleece Jacket opens an "Item not found" page | ✅ Yes |
+| 6 | Clicking a product opens a different product's page | ✅ Yes |
+| 7 | Sorting doesn't work: the order never changes | ✅ Yes |
 
 ### 2. Running the existing automation as problem_user
 
@@ -195,17 +195,21 @@ Exploring the site manually as `problem_user` found **7 bugs**:
 pytest -v --user problem_user
 ```
 
-Result: **7 failed, 13 passed, 1 xfailed**. The automation caught only **2 of the 7 bugs**: the products that can't be added to the cart (#2) and the Last Name field (#4).
+Result: **25 failed, 18 passed, 1 xfailed**. The automation now catches **all 7 bugs**.
+
+The first run, before the tests for the uncovered areas were added, gave 7 failed, 13 passed, 1 xfailed and caught only 2 of the 7 bugs (#2 and #4).
 
 ### 3. What I learned
 
-- **Automation only catches what it explicitly checks.** The suite has no tests for images, sorting, product details pages or removing from the products page, so those bugs went unnoticed.
+- **Automation only catches what it explicitly checks.** The first suite had no tests for images, sorting, product details pages or removing from the products page, so those bugs went unnoticed.
 - **Several failures can share one root cause.** Most of the checkout failures came from the single Last Name bug.
 - **A test can pass for the wrong reason.** "Missing last name" passed only because the field can't be filled, and the `xfail` test showed `XPASS` without the bug being fixed.
+- **One bug can hide another.** A test stops at its first failed assertion. `test_remove_one_of_several_from_products_page` fails while adding the Bolt T-Shirt (#2), so it never gets to check Remove (#3).
+- **A test can pass because the starting state is already correct.** Sorting by Name (A to Z) passes even though sorting is broken: the list starts in that order, and sorting by the opposite option first does not help when sorting never changes anything.
 
 ### 4. Next step
 
-Add tests for the uncovered areas: sorting, the product details page, product images, and removing items from the products page.
+Done: tests were added for sorting, the product details page, product images and removing items from the products page, and the gaps are closed. All 7 bugs are now caught.
 
 ## Getting started
 
