@@ -272,7 +272,7 @@ The login tests in `test_login.py` always use their own fixed users (for example
 
 ## Continuous Integration
 
-The tests run automatically with [GitHub Actions](https://github.com/maayant82/saucedemo-automation/actions/workflows/tests.yml) on every push to `main`. You can also start a run manually from the **Actions** tab: **Tests → Run workflow**.
+The tests run automatically with [GitHub Actions](https://github.com/maayant82/saucedemo-automation/actions/workflows/tests.yml) on every push to `main` and on every pull request to `main`. You can also start a run manually from the **Actions** tab: **Tests → Run workflow**.
 
 The workflow is defined in [`.github/workflows/tests.yml`](.github/workflows/tests.yml). When a test fails, a Playwright trace of it is uploaded as the `playwright-traces` artifact of the run. Open it with `playwright show-trace <file>.zip` or at [trace.playwright.dev](https://trace.playwright.dev).
 

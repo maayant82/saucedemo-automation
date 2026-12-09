@@ -4,6 +4,9 @@ on:
   # Run on every push to the main branch
   push:
     branches: [main]
+  # Run on every pull request that targets the main branch
+  pull_request:
+    branches: [main]
   # Allow running the workflow manually from the Actions tab on GitHub
   workflow_dispatch:
 
