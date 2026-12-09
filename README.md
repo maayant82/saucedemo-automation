@@ -4,7 +4,7 @@
 
 End-to-end UI test automation for the [SauceDemo](https://www.saucedemo.com) demo store, built with **Python**, **Playwright** and **pytest**, using the **Page Object Model** pattern.
 
-The suite covers login, the shopping cart and the checkout process (21 tests), and documents two findings in the site's behavior.
+The suite covers login, the products list, sorting, product details pages, the shopping cart and the checkout process (44 tests), and documents two findings in the site's behavior.
 
 ## Tech stack
 
@@ -22,20 +22,36 @@ saucedemo-automation/
 ├── pages/                  # Page Object Model classes
 │   ├── base_page.py        # BasePage: header shared by all pages (cart icon and badge)
 │   ├── login_page.py       # LoginPage: login form
-│   ├── inventory_page.py   # InventoryPage: product list, add to cart
+│   ├── inventory_page.py   # InventoryPage: product list, sort menu, add to / remove from cart, images
+│   ├── product_page.py     # ProductPage: single product details, add to cart, back to products
 │   ├── cart_page.py        # CartPage: cart items, remove, checkout
 │   └── checkout_page.py    # CheckoutPage: information form, overview, completion
 ├── tests/
-│   ├── conftest.py         # --user option and `inventory_page` fixture (logged in as the selected user)
-│   ├── test_login.py       # Login scenarios
-│   ├── test_cart.py        # Shopping cart scenarios
-│   └── test_checkout.py    # Checkout scenarios
+│   ├── conftest.py              # --user option and `inventory_page` fixture (logged in as the selected user)
+│   ├── test_login.py            # Login scenarios
+│   ├── test_inventory.py        # Products list scenarios (images, add/remove)
+│   ├── test_sorting.py          # Sorting scenarios
+│   ├── test_product_details.py  # Product details page scenarios
+│   ├── test_cart.py             # Shopping cart scenarios
+│   └── test_checkout.py         # Checkout scenarios
 ├── pytest.ini              # pytest configuration (base URL, test path)
 ├── requirements.txt        # Python dependencies
 └── README.md
 ```
 
 ## Test scenarios
+
+| Area | File | Tests |
+|------|------|-------|
+| Login | `test_login.py` | 7 |
+| Products list | `test_inventory.py` | 3 |
+| Sorting | `test_sorting.py` | 11 |
+| Product details | `test_product_details.py` | 9 |
+| Shopping cart | `test_cart.py` | 6 |
+| Checkout | `test_checkout.py` | 8 |
+| **Total** | | **44** |
+
+Parametrized tests are counted once per run, e.g. `test_product_page_matches_list` (×6) counts as 6.
 
 ### Login (`test_login.py`)
 
@@ -50,6 +66,35 @@ saucedemo-automation/
 | `test_login_with_special_characters` | Special characters in both fields | "Username and password do not match any user in this service" |
 
 Every negative test also verifies that the user stays on the login page.
+
+### Products list (`test_inventory.py`)
+
+| Test | Scenario | Expected result |
+|------|----------|-----------------|
+| `test_every_product_has_a_different_image` | Compare the image address (`src`) of all 6 products | All 6 addresses are different |
+| `test_add_then_remove_from_products_page` | Add a product, then click Remove on the products page | Button changes to Remove and badge shows 1; then back to Add to cart, badge hidden, cart empty |
+| `test_remove_one_of_several_from_products_page` | Add three products, remove one on the products page | Badge shows 2; only the removed product leaves the cart |
+
+### Sorting (`test_sorting.py`)
+
+| Test | Scenario | Expected result |
+|------|----------|-----------------|
+| `test_sort_menu_has_all_options` | Open the sort menu | All 4 options: Name (A to Z), Name (Z to A), Price (low to high), Price (high to low) |
+| `test_default_sort_is_name_a_to_z` | Log in without sorting | Name (A to Z) is selected and the list is in that order |
+| `test_sort_orders_products_correctly` (×4) | Choose each sort option | Products are in the correct order; no product is added or lost |
+| `test_selected_option_is_shown_after_sorting` (×4) | Choose each sort option | The menu shows the selected option |
+| `test_sort_then_sort_again_updates_list` | Sort by Price (low to high), then by Name (Z to A) | The list changes and is correct after each sort |
+
+Before each option is tested, the list is first sorted by the opposite option. Otherwise Name (A to Z) would pass even if sorting were broken, because the list starts in that order. For price sorting only the prices are compared, so the two products that cost $15.99 may appear in either order.
+
+### Product details (`test_product_details.py`)
+
+| Test | Scenario | Expected result |
+|------|----------|-----------------|
+| `test_product_page_matches_list` (×6) | Click each product in the list | Product page shows the same name, price, description and image as the list |
+| `test_add_to_cart_from_product_page` | Add to cart from the product page | Button changes to Remove; badge shows 1; the product is in the cart |
+| `test_back_to_products_returns_to_list` | Click Back to products | Back on the products list with all 6 products |
+| `test_product_page_keeps_details_after_refresh` | Refresh the product page | Same URL, name, price, description and image |
 
 ### Shopping cart (`test_cart.py`)
 
