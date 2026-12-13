@@ -7,7 +7,8 @@ def parse_price(text: str) -> float:
 
 
 class BasePage:
-    """Elements shared by every page after login (the header with the shopping cart icon)."""
+    """Elements shared by every page after login: the header with the shopping cart icon,
+    and the side menu opened by the menu (hamburger) button."""
 
     def __init__(self, page: Page):
         self.page = page
@@ -15,6 +16,28 @@ class BasePage:
         self.cart_link = page.locator("[data-test='shopping-cart-link']")
         self.cart_badge = page.locator("[data-test='shopping-cart-badge']")
 
+        # Side menu: the button that opens it, and its links
+        self.menu_button = page.locator("#react-burger-menu-btn")
+        self.about_link = page.locator("[data-test='about-sidebar-link']")
+        self.logout_link = page.locator("[data-test='logout-sidebar-link']")
+        self.reset_app_state_link = page.locator("[data-test='reset-sidebar-link']")
+
     def open_cart(self):
         """Click the shopping cart icon."""
         self.cart_link.click()
+
+    # ----- Side menu -----
+
+    def open_menu(self):
+        """Click the menu (hamburger) button to open the side menu."""
+        self.menu_button.click()
+
+    def logout(self):
+        """Open the side menu and click 'Logout'."""
+        self.open_menu()
+        self.logout_link.click()
+
+    def reset_app_state(self):
+        """Open the side menu and click 'Reset App State'."""
+        self.open_menu()
+        self.reset_app_state_link.click()

@@ -4,7 +4,7 @@
 
 End-to-end UI test automation for the [SauceDemo](https://www.saucedemo.com) demo store, built with **Python**, **Playwright** and **pytest**, using the **Page Object Model** pattern.
 
-The suite covers login, the products list, sorting, product details pages, the shopping cart and the checkout process (44 tests), and documents two findings in the site's behavior.
+The suite covers login, the products list, sorting, product details pages, the shopping cart, the checkout process and the side menu (49 tests), and documents three findings in the site's behavior.
 
 ## Tech stack
 
@@ -20,7 +20,7 @@ The suite covers login, the products list, sorting, product details pages, the s
 ```
 saucedemo-automation/
 ├── pages/                  # Page Object Model classes
-│   ├── base_page.py        # BasePage: header shared by all pages (cart icon and badge)
+│   ├── base_page.py        # BasePage: shared by all pages (cart icon and badge, side menu)
 │   ├── login_page.py       # LoginPage: login form
 │   ├── inventory_page.py   # InventoryPage: product list, sort menu, add to / remove from cart, images
 │   ├── product_page.py     # ProductPage: single product details, add to cart, back to products
@@ -33,7 +33,8 @@ saucedemo-automation/
 │   ├── test_sorting.py          # Sorting scenarios
 │   ├── test_product_details.py  # Product details page scenarios
 │   ├── test_cart.py             # Shopping cart scenarios
-│   └── test_checkout.py         # Checkout scenarios
+│   ├── test_checkout.py         # Checkout scenarios
+│   └── test_side_menu.py        # Side menu scenarios (About, Logout, Reset App State)
 ├── pytest.ini              # pytest configuration (base URL, test path)
 ├── requirements.txt        # Python dependencies
 └── README.md
@@ -49,7 +50,8 @@ saucedemo-automation/
 | Product details | `test_product_details.py` | 9 |
 | Shopping cart | `test_cart.py` | 6 |
 | Checkout | `test_checkout.py` | 8 |
-| **Total** | | **44** |
+| Side menu | `test_side_menu.py` | 5 |
+| **Total** | | **49** |
 
 Parametrized tests are counted once per run, e.g. `test_product_page_matches_list` (×6) counts as 6.
 
@@ -118,6 +120,16 @@ Before each option is tested, the list is first sorted by the opposite option. O
 | `test_cancel_on_overview_step_returns_to_cart` | Cancel on the overview step | Back to the cart; products still there. See [KI-2](#ki-2-cancel-on-the-checkout-overview-step-goes-to-the-products-page-instead-of-the-cart) |
 | `test_checkout_with_empty_cart_is_blocked` | Checkout with an empty cart | Checkout is blocked. See [KI-1](#ki-1-checkout-can-be-completed-with-an-empty-cart) |
 
+### Side menu (`test_side_menu.py`)
+
+| Test | Scenario | Expected result |
+|------|----------|-----------------|
+| `test_about_link_points_to_sauce_labs` | Open the side menu and check the About link | The link points to `https://saucelabs.com/` (the external site is not opened) |
+| `test_logout_returns_to_login_page` | Click Logout | Back on the login page |
+| `test_products_page_is_blocked_after_logout` | Log out, then open `inventory.html` directly by URL | Redirected to the login page with "You can only access '/inventory.html' when you are logged in."; no products shown |
+| `test_reset_app_state_empties_cart` | Add two products, then click Reset App State | Badge is hidden; the cart is empty |
+| `test_reset_app_state_resets_product_buttons` | Add two products, then click Reset App State | Both buttons return to Add to cart. See [KI-3](#ki-3-reset-app-state-leaves-the-product-buttons-on-remove) |
+
 ## Known Issues
 
 The tests for these issues describe the **expected** behavior and are marked `@pytest.mark.xfail(strict=True)`:
@@ -128,7 +140,7 @@ The tests for these issues describe the **expected** behavior and are marked `@p
 To see the actual failures, run:
 
 ```bash
-pytest -v --runxfail -k "overview_step or empty_cart"
+pytest -v --runxfail -k "overview_step or empty_cart or resets_product_buttons"
 ```
 
 ### KI-1: Checkout can be completed with an empty cart
@@ -171,6 +183,24 @@ The user returns to the cart page (`cart.html`) with both products in it, the sa
 **Actual result**
 The user is taken to the products page (`inventory.html`). Both products are still in the cart (badge shows 2).
 
+### KI-3: Reset App State leaves the product buttons on "Remove"
+
+| | |
+|---|---|
+| **Severity** | Low. The cart is emptied correctly, but the products page shows a wrong state: products that are no longer in the cart still show "Remove". |
+| **Test** | `test_reset_app_state_resets_product_buttons` |
+
+**Steps to reproduce**
+1. Log in as `standard_user` / `secret_sauce`.
+2. Add "Sauce Labs Backpack" and "Sauce Labs Bike Light" to the cart.
+3. Open the side menu (☰) and click **Reset App State**.
+
+**Expected result**
+The cart is empty, the badge is hidden, and the buttons of both products return to **Add to cart**.
+
+**Actual result**
+The cart is empty and the badge is hidden, but both products still show **Remove**.
+
 ## Exploratory Testing: problem_user
 
 SauceDemo includes `problem_user`, an account with intentionally broken behavior. This exercise compared manual exploratory testing with the existing automated suite for that user.
@@ -190,6 +220,8 @@ Exploring the site manually as `problem_user` found **7 bugs**:
 | 7 | Sorting doesn't work: the order never changes | ✅ Yes |
 
 ### 2. Running the existing automation as problem_user
+
+> **Note:** the results below are for the version of the suite with 44 tests, before the side menu tests were added.
 
 ```bash
 pytest -v --user problem_user
