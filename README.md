@@ -4,7 +4,7 @@
 
 End-to-end UI test automation for the [SauceDemo](https://www.saucedemo.com) demo store, built with **Python**, **Playwright** and **pytest**, using the **Page Object Model** pattern.
 
-The suite covers login, the products list, sorting, product details pages, the shopping cart, the checkout process and the side menu (49 tests), and documents three findings in the site's behavior.
+The suite covers login, the products list, sorting, product details pages, the shopping cart, the checkout process, the side menu and the social media links (52 tests), and documents three findings in the site's behavior.
 
 ## Tech stack
 
@@ -20,7 +20,7 @@ The suite covers login, the products list, sorting, product details pages, the s
 ```
 saucedemo-automation/
 ├── pages/                  # Page Object Model classes
-│   ├── base_page.py        # BasePage: shared by all pages (cart icon and badge, side menu)
+│   ├── base_page.py        # BasePage: shared by all pages (cart icon and badge, side menu, social media links)
 │   ├── login_page.py       # LoginPage: login form
 │   ├── inventory_page.py   # InventoryPage: product list, sort menu, add to / remove from cart, images
 │   ├── product_page.py     # ProductPage: single product details, add to cart, back to products
@@ -34,7 +34,8 @@ saucedemo-automation/
 │   ├── test_product_details.py  # Product details page scenarios
 │   ├── test_cart.py             # Shopping cart scenarios
 │   ├── test_checkout.py         # Checkout scenarios
-│   └── test_side_menu.py        # Side menu scenarios (About, Logout, Reset App State)
+│   ├── test_side_menu.py        # Side menu scenarios (About, Logout, Reset App State)
+│   └── test_social_links.py     # Social media links in the footer
 ├── pytest.ini              # pytest configuration (base URL, test path)
 ├── requirements.txt        # Python dependencies
 └── README.md
@@ -51,7 +52,8 @@ saucedemo-automation/
 | Shopping cart | `test_cart.py` | 6 |
 | Checkout | `test_checkout.py` | 8 |
 | Side menu | `test_side_menu.py` | 5 |
-| **Total** | | **49** |
+| Social media links | `test_social_links.py` | 3 |
+| **Total** | | **52** |
 
 Parametrized tests are counted once per run, e.g. `test_product_page_matches_list` (×6) counts as 6.
 
@@ -129,6 +131,16 @@ Before each option is tested, the list is first sorted by the opposite option. O
 | `test_products_page_is_blocked_after_logout` | Log out, then open `inventory.html` directly by URL | Redirected to the login page with "You can only access '/inventory.html' when you are logged in."; no products shown |
 | `test_reset_app_state_empties_cart` | Add two products, then click Reset App State | Badge is hidden; the cart is empty |
 | `test_reset_app_state_resets_product_buttons` | Add two products, then click Reset App State | Both buttons return to Add to cart. See [KI-3](#ki-3-reset-app-state-leaves-the-product-buttons-on-remove) |
+
+### Social media links (`test_social_links.py`)
+
+| Test | Scenario | Expected result |
+|------|----------|-----------------|
+| `test_twitter_link_points_to_sauce_labs` | Check the Twitter (X) link in the footer | The link points to `https://x.com/saucelabs` |
+| `test_facebook_link_points_to_sauce_labs` | Check the Facebook link in the footer | The link points to `https://www.facebook.com/saucelabs` |
+| `test_linkedin_link_points_to_sauce_labs` | Check the LinkedIn link in the footer | The link points to `https://www.linkedin.com/company/sauce-labs/` |
+
+Only the link addresses (`href`) are checked; the external sites are not opened.
 
 ## Known Issues
 
