@@ -8,7 +8,7 @@ def parse_price(text: str) -> float:
 
 class BasePage:
     """Elements shared by every page after login: the header with the shopping cart icon,
-    and the side menu opened by the menu (hamburger) button."""
+    the side menu opened by the menu (hamburger) button, and the social media links in the footer."""
 
     def __init__(self, page: Page):
         self.page = page
@@ -21,6 +21,11 @@ class BasePage:
         self.about_link = page.locator("[data-test='about-sidebar-link']")
         self.logout_link = page.locator("[data-test='logout-sidebar-link']")
         self.reset_app_state_link = page.locator("[data-test='reset-sidebar-link']")
+
+        # Social media links in the footer (the site shows Twitter under its new name, X)
+        self.twitter_link = page.locator("[data-test='social-x']")
+        self.facebook_link = page.locator("[data-test='social-facebook']")
+        self.linkedin_link = page.locator("[data-test='social-linkedin']")
 
     def open_cart(self):
         """Click the shopping cart icon."""
